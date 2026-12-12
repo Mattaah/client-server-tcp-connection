@@ -1,4 +1,4 @@
-# Client-Server TCP connection using C
+# Client-Server TCP connection in C
 
 ## Description 
 
@@ -22,9 +22,9 @@ To run this project on Windows, clone this repository and execute the files in '
 
 ## Tasks
 
-### [ ] Implement HTTP protocol functions to use with the TCP connection.                          
+[ ] Implement HTTP protocol functions to use with the TCP connection.                          
 
-### [ ] Integrate database (DBMS or from scratch). 
+[ ] Integrate database (DBMS or from scratch). 
 
-### [ ] Implement Create, Read, Update and Delete (CRUD) functions to use with TCP, db and HTTP.
+[ ] Implement Create, Read, Update and Delete (CRUD) functions to use with TCP, db and HTTP.
    
