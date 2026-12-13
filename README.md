@@ -8,17 +8,19 @@ The C was used, and not other language or framework, for acquire comprehension a
 
 Therefore, using C and the understanding behind network protocols, and its working, is fundamental to clarify the functionalities who are abstracted away on cotidian.    
 
+![berkeley-sockets-scheme](berkeley-scheme.png)
+
 ## How to install and run
 
 ## Versions (UNIX and Windows OS)
 
 ### UNIX-based OS versions 
 
-To run this project on UNIX systems, clone this repository and execute the files in 'unix_system' directory. You will use that versionbecause it use UNIX based Operating System logic, where C headers refer to the UNIX kernel implementation of TCP/IP protocols, Berkeley Socket algorithm and others auxiliar functions.
+To run this project on UNIX systems, clone this repository and execute the files in 'unix_system' directory. You will use that version because it use UNIX based Operating System logic, where C headers refer to the UNIX kernel implementation of TCP/IP protocols, Berkeley Socket algorithm and others auxiliar functions.
 
 ### Windows OS versions *(soon)*
 
-To run this project on Windows, clone this repository and execute the files in 'windows' directory. You need to use this version because the C headers implementations differentiate between Operating Systems, even the models implementation (TCP/IP and Berkeley Sockets)be almost the same.
+To run this project on Windows, clone this repository and execute the files in 'windows' directory. You need to use this version because the C headers implementations differentiate between Operating Systems, even the models implementation (TCP/IP and Berkeley Sockets) be almost the same.
 
 ## Tasks
 
