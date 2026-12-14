@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 #include <unistd.h>
 #include <sys/types.h>
@@ -8,17 +9,37 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
+#define BUFF_SIZE 100
+
+char *process()
+{
+	char *str = NULL;
+	str = (char *)calloc(100,sizeof(char));
+	if (str)
+	{
+		scanf(" %[^\n]", str);
+		getchar();
+	}
+
+	return (str);
+}
+
+void clear_buffer(char *buff, int length)
+{
+	memset(buff,' ',(length-1)*sizeof(char));
+	buff[length-1] = '\0'; 
+}
+
 // observation: there is too much indentation, but because my preference is to use elses than returns.
 //              Feel free to change the code. 
 
 int main(int argc, char **argv)
 {
 	   if (argc != 4)
-	   { printf("3 arguments: IP address, port, '1' to send or '0' to receive\n"); }
+	   { printf("3 arguments: IP address | port | '0' (just write), '1' (just read) or '2' (default: write and read)\n"); }
 	   else
 	   {
 		int srv_desc = socket(AF_INET,SOCK_STREAM,0);
-
 		if (srv_desc == -1)
 		{ printf("ERROR: was not possible to create the file descriptor.\n"); }
 		else
@@ -46,34 +67,79 @@ int main(int argc, char **argv)
 						if (cli_addr)
 						{
 							int cli_len = sizeof(*cli_addr);
-
 							int cli_desc = accept(srv_desc,(struct sockaddr *)cli_addr,&cli_len);
 							if (cli_desc == -1)
 							{ printf("ERROR: not possible to accept the client\n"); }
 							else
 							{ 
 								printf("SERVER: successful connection.\n");
-								if (argv[3][0] == '1')
-								{
-									// send to client
-									char *buff = "Hello, Client!"; int buff_len = strlen(buff);
-									int wr_st = 0;
 
-									wr_st = write(cli_desc,buff,buff_len);
-									if (wr_st == -1)
-									{ printf("ERROR: not possible to write from fd.\n"); }
-									else
-									{ printf("WRITTEN: %d bytes\n", wr_st); }
+								int rd_st = 0, wr_st = 0;
+								char buff[BUFF_SIZE] = "", buff_len = 0;
+								bool flag = true;
+
+								if (argv[3][0] == '2')
+								{
+									// default behavior
+									while (flag)
+									{
+										clear_buffer(buff,BUFF_SIZE);
+
+										rd_st = read(cli_desc,buff,BUFF_SIZE);			
+										if (rd_st == -1)
+										{ printf("ERROR: not possible to read client message.\n"); }
+										else
+										{
+											printf("RESPONSE: %s\n", buff);
+											
+											clear_buffer(buff,BUFF_SIZE);
+
+											printf("MSG: ");
+											strcpy(buff,process());
+											buff_len = strlen(buff);	
+
+											wr_st = write(cli_desc,buff,buff_len); 
+											if (wr_st == -1)
+											{ printf("ERROR: not possible to write from fd.\n"); }
+											else
+											{ printf("WRITTEN: %d bytes\n", wr_st); }
+										}
+										printf("\n");
+									}
 								}
 								else if (argv[3][0] == '0')
 								{
+									// write to client
+									while (flag)
+									{
+										clear_buffer(buff,BUFF_SIZE);
+
+										printf("MSG: ");
+										strcpy(buff,process());
+										buff_len = strlen(buff);
+
+										wr_st = write(cli_desc,buff,buff_len);
+										if (wr_st == -1)
+										{ printf("ERROR: not possible to write from fd.\n"); }
+										else
+										{ printf("WRITTEN: %d bytes\n", wr_st); }
+										printf("\n");
+									}
+								}
+								else if (argv[3][0] == '1')
+								{
 									// read from client
-									char buff[100] = ""; int buff_len = 100;
-									int rd_st = read(cli_desc,buff,buff_len);
-									if (rd_st == -1)
-									{ printf("ERROR: not possible to read client message.\n"); }
-									else
-									{ printf("RESPONSE: %s\n", buff); }
+									while (flag)
+									{	
+										clear_buffer(buff,BUFF_SIZE);
+										
+										rd_st = read(cli_desc,buff,buff_len);
+										if (rd_st == -1)
+										{ printf("ERROR: not possible to read client message.\n"); }
+										else
+										{ printf("RESPONSE: %s\n", buff); }
+										printf("\n");
+									}
 								}
 							}
 						}
