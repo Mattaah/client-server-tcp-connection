@@ -102,7 +102,7 @@ int main(int argc, char **argv)
 											if (wr_st == -1)
 											{ printf("ERROR: not possible to write from fd.\n"); }
 											else
-											{ printf("WRITTEN: %d bytes\n", wr_st); }
+											{ printf("WRITTEN: %d byte(s)\n", wr_st); }
 										}
 										printf("\n");
 									}
@@ -122,7 +122,7 @@ int main(int argc, char **argv)
 										if (wr_st == -1)
 										{ printf("ERROR: not possible to write from fd.\n"); }
 										else
-										{ printf("WRITTEN: %d bytes\n", wr_st); }
+										{ printf("WRITTEN: %d byte(s)\n", wr_st); }
 										printf("\n");
 									}
 								}

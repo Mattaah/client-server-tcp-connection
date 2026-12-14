@@ -40,7 +40,6 @@ int main(int argc, char **argv)
 	   else
 	   {
 		int cli_desc = socket(AF_INET,SOCK_STREAM,0);
-
 		if (cli_desc == -1)
 		{ printf("ERROR: not possible to create the file descriptor.\n"); }
 		else
@@ -73,11 +72,11 @@ int main(int argc, char **argv)
 						{ printf("ERROR: not possible to write the message to server.\n"); }
 						else
 						{ 
-							printf("WRITTEN: %d bytes\n", wr_st); 
+							printf("WRITTEN: %d byte(s)\n", wr_st); 
 						
 							clear_buffer(buff,BUFF_SIZE);
 
-							rd_st = read(cli_desc,buff,buff_len);
+							rd_st = read(cli_desc,buff,BUFF_SIZE);
 							if (rd_st == -1)
 							{ printf("ERROR: not possible to read in fd.\n"); }
 							else
@@ -101,7 +100,7 @@ int main(int argc, char **argv)
 						if (wr_st == -1)
 						{ printf("ERROR: not possible to write the message to server.\n"); }
 						else
-						{ printf("WRITTEN: %d bytes\n", wr_st); } 
+						{ printf("WRITTEN: %d byte(s)\n", wr_st); } 
 						printf("\n");
 					}
 				}
@@ -112,7 +111,7 @@ int main(int argc, char **argv)
 					{
 						clear_buffer(buff,BUFF_SIZE);
 
-						rd_st = read(cli_desc,buff,buff_len);
+						rd_st = read(cli_desc,buff,BUFF_SIZE);
 						if (rd_st == -1)
 						{ printf("ERROR: not possible to read in fd.\n"); }
 						else
