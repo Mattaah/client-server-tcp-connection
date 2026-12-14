@@ -8,7 +8,7 @@ The C was used, and not other language or framework, for acquire comprehension a
 
 Therefore, using C and the understanding behind network protocols, and its working, is fundamental to clarify the functionalities who are abstracted away on cotidian.    
 
-![berkeley-sockets-scheme](berkeley-scheme.png)
+![berkeley-sockets-scheme](readme_doc/berkeley-scheme.png)
 
 ## How to install and run
 
