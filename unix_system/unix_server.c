@@ -80,8 +80,9 @@ int main(int argc, char **argv)
 
 								if (argv[3][0] == '2')
 								{
+									int c = 0;
 									// default behavior
-									while (flag)
+									while (flag && c < 2)
 									{
 										clear_buffer(buff,BUFF_SIZE);
 
@@ -105,6 +106,7 @@ int main(int argc, char **argv)
 											{ printf("WRITTEN: %d byte(s)\n", wr_st); }
 										}
 										printf("\n");
+										//c = c+1;
 									}
 								}
 								else if (argv[3][0] == '0')

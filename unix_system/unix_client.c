@@ -59,7 +59,8 @@ int main(int argc, char **argv)
 
 				if (argv[3][0] == '2')
 				{
-					while (flag)
+					int c = 0;
+					while (flag && c < 2)
 					{
 						clear_buffer(buff,BUFF_SIZE);
 
@@ -81,8 +82,9 @@ int main(int argc, char **argv)
 							{ printf("ERROR: not possible to read in fd.\n"); }
 							else
 							{ printf("RESPONSE: %s\n", buff); }
-							printf("\n");
 						} 
+						printf("\n");
+						c = c+1;
 					}
 				}
 				else if (argv[3][0] == '0')
