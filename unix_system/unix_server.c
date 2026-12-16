@@ -11,6 +11,12 @@
 
 #define BUFF_SIZE 100
 
+#define TCP_EOF     0
+
+#define WRITE_READ '2'
+#define WRITE      '0'
+#define READ       '1'
+
 char *process()
 {
 	char *str = NULL;
@@ -26,8 +32,11 @@ char *process()
 
 void clear_buffer(char *buff, int length)
 {
-	memset(buff,' ',(length-1)*sizeof(char));
-	buff[length-1] = '\0'; 
+	if (length > 0)
+	{
+		memset(buff,' ',(length-1)*sizeof(char));
+		buff[length-1] = '\0'; 
+	}
 }
 
 // observation: there is too much indentation, but because my preference is to use elses than returns.
@@ -67,80 +76,95 @@ int main(int argc, char **argv)
 						if (cli_addr)
 						{
 							int cli_len = sizeof(*cli_addr);
-							int cli_desc = accept(srv_desc,(struct sockaddr *)cli_addr,&cli_len);
-							if (cli_desc == -1)
-							{ printf("ERROR: not possible to accept the client\n"); }
-							else
-							{ 
-								printf("SERVER: successful connection.\n");
+							while (true)
+							{
+								printf("waiting connection...\n");
+								int cli_desc = accept(srv_desc,(struct sockaddr *)cli_addr,&cli_len);
+								if (cli_desc == -1)
+								{ printf("ERROR: not possible to accept the client\n"); }
+								else
+								{ 
+									printf("SERVER: successful connection.\n\n");
 
-								int rd_st = 0, wr_st = 0;
-								char buff[BUFF_SIZE] = "", buff_len = 0;
-								bool flag = true;
+									int rd_st = 0, wr_st = 0;
+									char buff[BUFF_SIZE] = "", buff_len = 0;
+									bool flag = true;
 
-								if (argv[3][0] == '2')
-								{
-									int c = 0;
-									// default behavior
-									while (flag && c < 2)
+									if (argv[3][0] == WRITE_READ)
 									{
-										clear_buffer(buff,BUFF_SIZE);
-
-										rd_st = read(cli_desc,buff,BUFF_SIZE);			
-										if (rd_st == -1)
-										{ printf("ERROR: not possible to read client message.\n"); }
-										else
+										while (flag)
 										{
-											printf("RESPONSE: %s\n", buff);
-											
+											// default behavior
+											clear_buffer(buff,buff_len);
+
+											printf("waiting request...\n\n");
+											rd_st = read(cli_desc,buff,BUFF_SIZE);			
+											if (rd_st == -1)
+											{ printf("ERROR: not possible to read client message.\n"); }
+											else
+											{
+												if (rd_st == TCP_EOF)
+												{
+													int close_st = close(cli_desc);
+													if (close_st == -1)
+													{ printf("ERROR: something wrong trying to close the client connection.\n"); }
+													else
+													{ printf("CONNECTION: client connection closed.\n"); }
+													flag = false;
+												}
+												else
+												{
+													printf("RESPONSE: %s\n", buff);
+													
+													clear_buffer(buff,buff_len);
+
+													printf("MSG: ");
+													strcpy(buff,process());
+													buff_len = strlen(buff);	
+
+													wr_st = write(cli_desc,buff,buff_len); 
+													if (wr_st == -1)
+													{ printf("ERROR: not possible write to client.\n"); }
+													else
+													{ printf("WRITTEN: %d byte(s)\n", wr_st); }
+												}
+											}
+											printf("\n");
+										}
+									}
+									else if (argv[3][0] == WRITE)
+									{
+										// write to client
+										while (flag)
+										{
 											clear_buffer(buff,BUFF_SIZE);
 
 											printf("MSG: ");
 											strcpy(buff,process());
-											buff_len = strlen(buff);	
+											buff_len = strlen(buff);
 
-											wr_st = write(cli_desc,buff,buff_len); 
+											wr_st = write(cli_desc,buff,buff_len);
 											if (wr_st == -1)
 											{ printf("ERROR: not possible to write from fd.\n"); }
 											else
 											{ printf("WRITTEN: %d byte(s)\n", wr_st); }
+											printf("\n");
 										}
-										printf("\n");
-										//c = c+1;
 									}
-								}
-								else if (argv[3][0] == '0')
-								{
-									// write to client
-									while (flag)
+									else if (argv[3][0] == READ)
 									{
-										clear_buffer(buff,BUFF_SIZE);
-
-										printf("MSG: ");
-										strcpy(buff,process());
-										buff_len = strlen(buff);
-
-										wr_st = write(cli_desc,buff,buff_len);
-										if (wr_st == -1)
-										{ printf("ERROR: not possible to write from fd.\n"); }
-										else
-										{ printf("WRITTEN: %d byte(s)\n", wr_st); }
-										printf("\n");
-									}
-								}
-								else if (argv[3][0] == '1')
-								{
-									// read from client
-									while (flag)
-									{	
-										clear_buffer(buff,BUFF_SIZE);
-										
-										rd_st = read(cli_desc,buff,buff_len);
-										if (rd_st == -1)
-										{ printf("ERROR: not possible to read client message.\n"); }
-										else
-										{ printf("RESPONSE: %s\n", buff); }
-										printf("\n");
+										// read from client
+										while (flag)
+										{	
+											clear_buffer(buff,BUFF_SIZE);
+											
+											rd_st = read(cli_desc,buff,buff_len);
+											if (rd_st == -1)
+											{ printf("ERROR: not possible to read client message.\n"); }
+											else
+											{ printf("RESPONSE: %s\n", buff); }
+											printf("\n");
+										}
 									}
 								}
 							}
@@ -149,7 +173,7 @@ int main(int argc, char **argv)
 				}
 			}
 
-			int close_st = shutdown(srv_desc,SHUT_RDWR);
+			int close_st = close(srv_desc);
 			if (close_st == -1)
 			{ printf("ERROR: something wrong trying to close the socket.\n"); }
 		}	

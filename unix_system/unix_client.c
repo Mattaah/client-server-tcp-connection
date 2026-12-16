@@ -11,6 +11,10 @@
 
 #define BUFF_SIZE 100
 
+#define WRITE_READ '2'
+#define WRITE      '0'
+#define READ       '1'
+
 char *process()
 {
 	char *str = NULL;
@@ -26,8 +30,11 @@ char *process()
 
 void clear_buffer(char *buff, int length)
 {
-	memset(buff,' ',(length-1)*sizeof(char));
-	buff[length-1] = '\0';
+	if (length > 0)
+	{
+		memset(buff,' ',(length-1)*sizeof(char));
+		buff[length-1] = '\0';
+	}
 }
 
 // observation: there is too much indentation, but because my preference is to use elses than returns.
@@ -46,6 +53,7 @@ int main(int argc, char **argv)
 		{
 			struct sockaddr_in server_addr = {AF_INET,htons(atoi(argv[2])),inet_addr(argv[1])};
 
+			printf("waiting server accept...\n\n");
 			int ct_r = connect(cli_desc,(struct sockaddr *)&server_addr,sizeof(server_addr));
 			if (ct_r == -1)
 			{ printf("ERROR: not possible to establish a connection with the %s:%s server address.\n", argv[1],argv[2]); }  
@@ -57,37 +65,46 @@ int main(int argc, char **argv)
 				int rd_st = 0, wr_st = 0; 
 				bool flag = true;
 
-				if (argv[3][0] == '2')
+				if (argv[3][0] == WRITE_READ)
 				{
-					int c = 0;
-					while (flag && c < 2)
+					while (flag)
 					{
-						clear_buffer(buff,BUFF_SIZE);
+						clear_buffer(buff,buff_len);
 
 						printf("MSG: ");
 						strcpy(buff,process());
 						buff_len = strlen(buff);
 
-						wr_st = sendto(cli_desc,buff,buff_len,MSG_EOR,(struct sockaddr *)&server_addr,sizeof(server_addr));
-						if (wr_st == -1)
-						{ printf("ERROR: not possible to write the message to server.\n"); }
+						if (strcmp(buff,"close") == 0)
+						{
+							int close_st = close(cli_desc);
+							if (close_st == -1)
+							{ printf("ERROR: something wrong trying to close the socket.\n"); }
+							flag = false;
+						}
 						else
-						{ 
-							printf("WRITTEN: %d byte(s)\n", wr_st); 
-						
-							clear_buffer(buff,BUFF_SIZE);
-
-							rd_st = read(cli_desc,buff,BUFF_SIZE);
-							if (rd_st == -1)
-							{ printf("ERROR: not possible to read in fd.\n"); }
+						{
+							wr_st = sendto(cli_desc,buff,buff_len,MSG_EOR,(struct sockaddr *)&server_addr,sizeof(server_addr));
+							if (wr_st == -1)
+							{ printf("ERROR: not possible to write the message to server.\n"); }
 							else
-							{ printf("RESPONSE: %s\n", buff); }
-						} 
-						printf("\n");
-						c = c+1;
+							{ 
+								printf("WRITTEN: %d byte(s)\n\n", wr_st); 
+							
+								clear_buffer(buff,buff_len);
+
+								printf("waiting response...\n");
+								rd_st = read(cli_desc,buff,BUFF_SIZE);
+								if (rd_st == -1)
+								{ printf("ERROR: not possible to read server response.\n"); }
+								else
+								{ printf("RESPONSE: %s\n", buff); }
+							} 
+							printf("\n");
+						}
 					}
 				}
-				else if (argv[3][0] == '0')
+				else if (argv[3][0] == WRITE)
 				{
 					// write to server
 					while (flag)
@@ -106,7 +123,7 @@ int main(int argc, char **argv)
 						printf("\n");
 					}
 				}
-				else if (argv[3][0] == '1')
+				else if (argv[3][0] == READ)
 				{
 					// read from server
 					while (flag)
@@ -122,10 +139,6 @@ int main(int argc, char **argv)
 					}
 				}
 			}	
-			
-			int close_st = shutdown(cli_desc,SHUT_RDWR);
-			if (close_st == -1)
-			{ printf("ERROR: something wrong trying to close the socket.\n"); }
 		}	
 	   }
 
